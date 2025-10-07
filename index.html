@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Maze Craze</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      height: 100%;
+    }
+
+    #startScreen {
+      padding: 2px;
+      height: 99vh;
+      background: #222 url('startscreen.gif') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #startScreen > div {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 50px;
+    }
+    #startButton {
+      font-size: 20px;
+      padding: 10px 30px;
+      margin-top: 20px;
+      border: none;
+      background-color: lightgreen;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    #startButton:hover {
+      background-color: lightblue;
+    }
+
+    #gameScreen {
+      display: none;
+      height: 100vh;
+      background: #000 url('gamescreen.gif') center/cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+    }
+
+    #settingsButton, #shopButton {
+      position: absolute;
+      right: 10px;
+      width: 110px;
+      height: 40px;
+      background-color: lightgreen;
+      color: black;
+      font-size: 14px;
+      font-family: inherit;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    #settingsButton {
+      top: 10px;
+    }
+
+    #shopButton {
+      top: 55px;
+    }
+
+    #settingsButton:hover, #shopButton:hover {
+      background-color: skyblue;
+    }
+
+    #topInfoBar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 45px;
+      margin-top: 5px;
+      margin-bottom: 2px;
+      flex-wrap: wrap;
+    }
+
+    #energyDisplay, #coinsDisplay, #levelDisplay {
+      color: white;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    canvas {
+      margin-top: 10px;
+    }
+
+    #levelCompleteModal, #settingsModal, #shopModal, #gameOverModal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      color: white;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    #levelCompleteModalContent, #settingsModalContent, #shopModalContent, #gameOverModalContent {
+      background-color: transparent;
+      padding: 30px;
+      text-align: center;
+      border-radius: 12px;
+    }
+
+    #nextLevelBtn, #closeSettingsBtn, #closeShopBtn, .shop-button, #restartBtn, #continueBtn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 18px;
+      background-color: lightgreen;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #nextLevelBtn:hover, #closeSettingsBtn:hover, #closeShopBtn:hover, .shop-button:hover, #restartBtn:hover, #continueBtn:hover {
+      background-color: skyblue;
+    }
+
+    .settings-control {
+      margin: 15px 0;
+    }
+
+    .settings-control label {
+      font-size: 16px;
+      color: black;
+    }
+
+    .settings-control input[type="range"] {
+      width: 200px;
+    }
+
+    #musicToggleBtn {
+      margin-left: 10px;
+      padding: 10px 30px;
+      font-size: 16px;
+      background-color: skyblue;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    #musicToggleBtn.off {
+      background-color: lightgreen;
+    }
+
+    #shopModalContent .shop-buttons-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .shop-button {
+      width: 350px;
+      margin: 10px 0;
+    }
+    
+    #howToPlayModal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+    
+    #social-links {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      display: flex;
+      gap: 7px;
+      z-index: 999;
+      opacity: 0.85;
+      transition: opacity 0.3s ease;
+    }
+
+    #social-links:hover {
+      opacity: 1;
+    }
+
+    #social-links img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 0 3px black;
+      cursor: pointer;
+    }
+
+    .game-over-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    #mobileControls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  z-index: 20;
+}
+
+.mobile-row {
+  display: flex;
+  gap: 5px;
+}
+
+.mobile-btn {
+  width: 60px;
+  height: 60px;
+  background-color: rgba(255, 255, 255, 0.6);
+  border: 2px solid #000;
+  border-radius: 10px;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s ease;
+}
+
+.mobile-btn:active {
+  background-color: lightgreen;
+}
+/* Make the canvas responsive only on small screens */
+canvas {
+  margin-top: 10px;
+  display: block;
+}
+
+/* For phones: shrink canvas to fit screen width */
+@media (max-width: 768px) {
+  canvas {
+    width: 90vw;   /* shrink to screen width */
+    height: auto;  /* keep correct proportions */
+  }
+}
+
+/* For desktop: keep original pixel size (no stretch) */
+@media (min-width: 769px) {
+  canvas {
+    width: 640px;
+    height: 480px;
+  }
+}
+
+
+  </style>
+</head>
+<body>
+  <div id="startScreen">
+    <div>
+      <h1 style="font-size: 75px; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; color: rgb(248, 244, 245); margin-bottom: 50px;">
+        WELCOME TO MAZE CRAZE
+      </h1>
+      <button id="startButton" onclick="startGame()">🧸 Enter 🧸</button>
+    </div>
+    <div id="social-links">
+      <a href="https://www.facebook.com/deboy.bangcaya" target="_blank" title="Aprille Bangcaya">
+        <img src="cinnamoroll.jpg" alt="fb">
+      </a>
+      <a href="https://www.facebook.com/ayuumi.cat" target="_blank" title="JL Tignero">
+        <img src="hellokitty.jpg" alt="fb">
+      </a>
+      <a href="https://www.facebook.com/mclydebriel" target="_blank" title="Clyde Briel Montellano ">
+        <img src="pomporin.png" alt="fb">
+      </a>
+    </div>
+  </div>
+
+  <div id="gameScreen">
+    <button id="settingsButton" onclick="openSettings()">Settings ⚙️</button>
+    <button id="shopButton" onclick="openShop()">Shop 🛒</button>
+    <h1 style="font-size: 48px; margin-bottom: 20px; color: white; text-shadow: 2px 2px 4px skyblue;">
+      MAZE CRAZE
+    </h1>
+    <div id="topInfoBar">
+      <div id="levelDisplay">Level: 1</div>
+      <div id="energyDisplay">Energy: 200</div>
+      <div id="coinsDisplay">Gold Coins: 0</div>
+    </div>
+    <canvas id="mazeCanvas" width="640" height="480"></canvas>
+    <div id="mobileControls">
+  <div class="mobile-row">
+    <button class="mobile-btn" onclick="movePlayer('up')">⬆️</button>
+  </div>
+  <div class="mobile-row">
+    <button class="mobile-btn" onclick="movePlayer('left')">⬅️</button>
+    <button class="mobile-btn" onclick="movePlayer('down')">⬇️</button>
+    <button class="mobile-btn" onclick="movePlayer('right')">➡️</button>
+  </div>
+</div>
+
+  </div>
+
+  <div id="levelCompleteModal">
+    <div id="levelCompleteModalContent">
+      <h2>🦋 Level Complete 🦋</h2>
+      <p>Great job! Ready for the next level?</p>
+      <button id="nextLevelBtn" onclick="nextLevel()">Next Level</button>
+    </div>
+  </div>
+
+  <div id="gameOverModal">
+    <div id="gameOverModalContent">
+      <h2>Game Over</h2>
+      <p>You ran out of energy!</p>
+      <div class="game-over-buttons">
+        <button id="restartBtn" onclick="restartGame()">Restart Game</button>
+        <button id="continueBtn" onclick="continueGame()">Continue (50 Gold)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal">
+    <div id="settingsModalContent">
+      <h2>Settings</h2>
+      <div class="settings-control">
+        <button id="musicToggleBtn" onclick="toggleMusic()">Music: On</button>
+      </div>
+      <div class="settings-control">
+        <label for="volumeSlider">Volume</label>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.5" onchange="setVolume(this.value)">
+      </div>
+      <button id="closeSettingsBtn" onclick="closeSettings()">Close</button>
+    </div>
+  </div>
+
+  <div id="shopModal">
+    <div id="shopModalContent">
+      <h2>Shop</h2>
+      <p>Need more energy?</p>
+      <div class="shop-buttons-wrapper">
+        <button class="shop-button" onclick="buyEnergy(20, 20)">Buy + 20 Energy (Cost: 20 Gold🪙)</button>
+        <button class="shop-button" onclick="buyEnergy(50, 40)">Buy + 50 Energy (Cost: 40 Gold🪙)</button>
+        <button class="shop-button" onclick="buyEnergy(100, 50)">Buy + 100 Energy (Cost: 50 Gold🪙)</button>
+        <button id="closeShopBtn" onclick="closeShop()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="howToPlayModal">
+    <div style="background: white; color: black; padding: 30px; border-radius: 12px; text-align: center; max-width: 600px;">
+      <h2>🎮 How to Play</h2>
+      <p>🟡 Use arrow keys to move through the maze.</p>
+      <p>💰 Collect coins (gold circles). Each may add or subtract coins randomly!</p>
+      <p>💣 Avoid bombs – they block your path and may reappear randomly.</p>
+      <p>📦 Reach the treasure chest to complete the level.</p>
+      <p>⚡ Every move costs energy. Buy more in the shop if you run low!</p>
+      <p>🎵 Use the settings to toggle background music and volume.</p>
+      <button onclick="closeHowToPlayModal()" style="margin-top: 20px; padding: 10px 20px; font-size: 16px; background-color: lightgreen; border: none; border-radius: 8px; cursor: pointer;">Start Game</button>
+    </div>
+  </div>
+
+  <audio id="backgroundMusic" loop>
+    <source src="bgm.mp3" type="audio/mp3">
+    Your browser does not support the audio element.
+  </audio>
+
+  <script>
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const tileSize = 43;
+    const width = 15;
+    const height = 12;
+
+    let player = { x: 1, y: 1 };
+    let currentDirection = 'front';
+    let maze = [];
+    let energy = 200;
+    let coins = 0;
+    let levelIndex = 0;
+    let gameActive = true;
+    let animating = false;
+    let animationStartTime = null;
+    let animationDuration = 100; // ms
+    let startX = 0, startY = 0;
+    let targetX = 0, targetY = 0;
+
+    const playerImages = {
+      front: new Image(),
+      back: new Image(),
+      left: new Image(),
+      right: new Image()
+    };
+    
+    playerImages.front.onload = function() {
+      if (!animating) drawPlayer();
+    };
+    playerImages.front.src = 'front.png';
+    
+    playerImages.back.onload = function() {
+      if (!animating) drawPlayer();
+    };
+    playerImages.back.src = 'back.png';
+    
+    playerImages.left.onload = function() {
+      if (!animating) drawPlayer();
+    };
+    playerImages.left.src = 'left.png';
+    
+    playerImages.right.onload = function() {
+      if (!animating) drawPlayer();
+    };
+    playerImages.right.src = 'right.png';
+
+    const bombImage = new Image();
+    bombImage.src = 'bomb.png';
+
+    const wallImage = new Image();
+    wallImage.src = 'walls.jpg'; 
+
+    const chestImage = new Image();
+    chestImage.src = 'chestclose.png';
+
+    const music = document.getElementById("backgroundMusic");
+
+    function updateDisplays() {
+      document.getElementById('energyDisplay').textContent = `Energy: ${energy}`;
+      document.getElementById('coinsDisplay').textContent = `Gold Coins: ${coins}`;
+      document.getElementById('levelDisplay').textContent = `Level: ${levelIndex + 1}`;
+    }
+
+    function drawMaze() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const wallThickness = tileSize / 1;
+      const wallOffset = (tileSize - wallThickness) / 2;
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          switch (maze[y][x]) {
+            case 1:
+              ctx.drawImage(wallImage, x * tileSize, y * tileSize, tileSize, tileSize);
+              break;
+            case 2:
+              ctx.fillStyle = 'gold';
+              ctx.beginPath();
+              ctx.arc(x * tileSize + tileSize / 2, y * tileSize + tileSize / 2, tileSize / 4, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            case 3:
+              ctx.drawImage(bombImage, x * tileSize, y * tileSize, tileSize, tileSize);
+              break;
+            case 4:
+              ctx.drawImage(chestImage, x * tileSize, y * tileSize, tileSize, tileSize);
+              break;
+          }
+        }
+      }
+      drawPlayer();
+    }
+
+    function drawPlayer(timestamp = null) {
+      if (animating && timestamp !== null && animationStartTime !== null) {
+        let progress = (timestamp - animationStartTime) / animationDuration;
+        if (progress >= 1) {
+          animating = false;
+          drawMaze();
+          return;
+        }
+
+        const img = playerImages[currentDirection];
+        if (img.complete) {
+          const currentX = startX + (targetX - startX) * progress;
+          const currentY = startY + (targetY - startY) * progress;
+          ctx.drawImage(img, currentX * tileSize, currentY * tileSize, tileSize, tileSize);
+        }
+
+        requestAnimationFrame(drawPlayer);
+      } else if (!animating) {
+        const img = playerImages[currentDirection];
+        if (img.complete) {
+          ctx.drawImage(img, player.x * tileSize, player.y * tileSize, tileSize, tileSize);
+        }
+      }
+    }
+
+    function checkLevelCompletion() {
+      if (maze[player.y][player.x] === 4) {
+        document.getElementById('levelCompleteModal').style.display = 'flex';
+      }
+    }
+
+    function nextLevel() {
+      levelIndex++;
+      maze = generateMaze();
+      player = { x: 1, y: 1 };
+      document.getElementById('levelCompleteModal').style.display = 'none';
+      updateDisplays();
+      drawMaze();
+    }
+
+    function generateMaze() {
+      const maze = Array.from({ length: height }, () => Array(width).fill(1));
+      const visited = Array.from({ length: height }, () => Array(width).fill(false));
+
+      function carve(x, y) {
+        maze[y][x] = 0;
+        visited[y][x] = true;
+        const directions = [[0, -2], [2, 0], [0, 2], [-2, 0]].sort(() => 0.5 - Math.random());
+        for (const [dx, dy] of directions) {
+          const nx = x + dx, ny = y + dy;
+          if (ny > 0 && ny < height - 1 && nx > 0 && nx < width - 1 && !visited[ny][nx]) {
+            maze[y + dy / 2][x + dx / 2] = 0;
+            carve(nx, ny);
+          }
+        }
+      }
+
+      carve(1, 1);
+
+      function isGoalReachable(goalX, goalY) {
+        const visitedBFS = Array.from({ length: height }, () => Array(width).fill(false));
+        const queue = [[1, 1]];
+        visitedBFS[1][1] = true;
+        while (queue.length) {
+          const [x, y] = queue.shift();
+          if (x === goalX && y === goalY) return true;
+          for (const [dx, dy] of [[0,1],[1,0],[-1,0],[0,-1]]) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < width && ny >= 0 && ny < height && !visitedBFS[ny][nx] && maze[ny][nx] === 0) {
+              visitedBFS[ny][nx] = true;
+              queue.push([nx, ny]);
+            }
+          }
+        }
+        return false;
+      }
+
+      let gx, gy;
+      do {
+        gx = Math.floor(Math.random() * (width - 2)) + 1;
+        gy = Math.floor(Math.random() * (height - 2)) + 1;
+      } while ((gx === 1 && gy === 1) || maze[gy][gx] !== 0 || !isGoalReachable(gx, gy));
+      maze[gy][gx] = 4;
+
+      for (let i = 0; i < 3; i++) {
+        let cx, cy;
+        do {
+          cx = Math.floor(Math.random() * (width - 2)) + 1;
+          cy = Math.floor(Math.random() * (height - 2)) + 1;
+        } while (maze[cy][cx] !== 0 || (cx === 1 && cy === 1));
+        maze[cy][cx] = 2;
+      }
+
+      for (let i = 0; i < 6; i++) {
+        let ox, oy;
+        do {
+          ox = Math.floor(Math.random() * (width - 2)) + 1;
+          oy = Math.floor(Math.random() * (height - 2)) + 1;
+        } while (maze[oy][ox] !== 0 || (ox === 1 && oy === 1));
+        maze[oy][ox] = 3;
+      }
+
+      return maze;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (animating || !gameActive) return;
+
+      let dx = 0, dy = 0;
+      if (e.key === 'ArrowUp') { dy = -1; currentDirection = 'back'; }
+      if (e.key === 'ArrowDown') { dy = 1; currentDirection = 'front'; }
+      if (e.key === 'ArrowLeft') { dx = -1; currentDirection = 'left'; }
+      if (e.key === 'ArrowRight') { dx = 1; currentDirection = 'right'; }
+
+      const nx = player.x + dx;
+      const ny = player.y + dy;
+
+      if (maze[ny] && maze[ny][nx] !== undefined && maze[ny][nx] !== 1) {
+        startX = player.x;
+        startY = player.y;
+        targetX = nx;
+        targetY = ny;
+
+        animating = true;
+        animationStartTime = performance.now();
+
+        const tile = maze[ny][nx];
+        player.x = nx;
+        player.y = ny;
+
+        if (tile === 2) {
+          coins += Math.random() < 0.1 ? -10 : 10;
+          if (coins < 0) coins = 0;
+          maze[ny][nx] = 0;
+          if (Math.random() < 0.25) {
+            let ox, oy;
+            do {
+              ox = Math.floor(Math.random() * (width - 2)) + 1;
+              oy = Math.floor(Math.random() * (height - 2)) + 1;
+            } while (maze[oy][ox] !== 0 || (ox === 1 && oy === 1));
+            maze[oy][ox] = 3;
+          }
+        } else if (tile === 3) {
+          maze[ny][nx] = 0;
+        }
+
+        energy -= 3;
+        if (energy < 0) energy = 0;
+
+        updateDisplays();
+        drawMaze();
+        requestAnimationFrame(drawPlayer);
+        checkLevelCompletion();
+
+        // Check if energy ran out
+        if (energy <= 0) {
+          gameActive = false;
+          document.getElementById('gameOverModal').style.display = 'flex';
+        }
+      }
+    });
+
+    function movePlayer(direction) {
+  if (animating || !gameActive) return;
+
+  let dx = 0, dy = 0;
+  if (direction === 'up') { dy = -1; currentDirection = 'back'; }
+  if (direction === 'down') { dy = 1; currentDirection = 'front'; }
+  if (direction === 'left') { dx = -1; currentDirection = 'left'; }
+  if (direction === 'right') { dx = 1; currentDirection = 'right'; }
+
+  const nx = player.x + dx;
+  const ny = player.y + dy;
+
+  if (maze[ny] && maze[ny][nx] !== undefined && maze[ny][nx] !== 1) {
+    startX = player.x;
+    startY = player.y;
+    targetX = nx;
+    targetY = ny;
+
+    animating = true;
+    animationStartTime = performance.now();
+
+    const tile = maze[ny][nx];
+    player.x = nx;
+    player.y = ny;
+
+    if (tile === 2) {
+      coins += Math.random() < 0.1 ? -10 : 10;
+      if (coins < 0) coins = 0;
+      maze[ny][nx] = 0;
+      if (Math.random() < 0.25) {
+        let ox, oy;
+        do {
+          ox = Math.floor(Math.random() * (width - 2)) + 1;
+          oy = Math.floor(Math.random() * (height - 2)) + 1;
+        } while (maze[oy][ox] !== 0 || (ox === 1 && oy === 1));
+        maze[oy][ox] = 3;
+      }
+    } else if (tile === 3) {
+      maze[ny][nx] = 0;
+    }
+
+    energy -= 3;
+    if (energy < 0) energy = 0;
+
+    updateDisplays();
+    drawMaze();
+    requestAnimationFrame(drawPlayer);
+    checkLevelCompletion();
+
+    if (energy <= 0) {
+      gameActive = false;
+      document.getElementById('gameOverModal').style.display = 'flex';
+    }
+  }
+}
+
+    function startGame() {
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('howToPlayModal').style.display = 'flex';
+    }
+
+    function closeHowToPlayModal() {
+      document.getElementById('howToPlayModal').style.display = 'none';
+      document.getElementById('gameScreen').style.display = 'flex';
+
+      levelIndex = 0;
+      energy = 200;
+      coins = 0;
+      gameActive = true;
+      maze = generateMaze();
+      player = { x: 1, y: 1 };
+
+      const btn = document.getElementById("musicToggleBtn");
+      if (music.paused) {
+        btn.textContent = "Music: Off";
+        btn.classList.add("off");
+      } else {
+        music.play();
+        btn.textContent = "Music: On";
+        btn.classList.remove("off");
+      }
+
+      updateDisplays();
+      drawMaze();
+    }
+
+    function restartGame() {
+      document.getElementById('gameOverModal').style.display = 'none';
+      levelIndex = 0;
+      energy = 200;
+      coins = 0;
+      gameActive = true;
+      maze = generateMaze();
+      player = { x: 1, y: 1 };
+      updateDisplays();
+      drawMaze();
+    }
+
+    function continueGame() {
+      if (coins >= 50) {
+        coins -= 50;
+        energy = 100;
+        gameActive = true;
+        document.getElementById('gameOverModal').style.display = 'none';
+        updateDisplays();
+      } else {
+        alert("You don't have enough gold coins to continue!");
+      }
+    }
+
+    function openSettings() {
+      document.getElementById('settingsModal').style.display = 'flex';
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').style.display = 'none';
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById("musicToggleBtn");
+      if (music.paused) {
+        music.play();
+        btn.textContent = "Music: On";
+        btn.classList.remove("off");
+      } else {
+        music.pause();
+        btn.textContent = "Music: Off";
+        btn.classList.add("off");
+      }
+    }
+
+    function setVolume(value) {
+      music.volume = value;
+    }
+
+    function openShop() {
+      document.getElementById('shopModal').style.display = 'flex';
+    }
+
+    function closeShop() {
+      document.getElementById('shopModal').style.display = 'none';
+    }
+
+    function buyEnergy(amount, cost) {
+      if (coins >= cost) {
+        energy += amount;
+        coins -= cost;
+        updateDisplays();
+
+        alert(`You bought ${amount} energy!`);
+      } else {
+        alert("Not enough gold coins to buy this energy pack.");
+      }
+    }
+  </script>
+</body>
+</html>
